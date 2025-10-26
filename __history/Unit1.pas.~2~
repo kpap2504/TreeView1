@@ -1,0 +1,85 @@
+unit Unit1;
+
+interface
+
+uses
+  Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants, System.Classes, Vcl.Graphics,
+  Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.Menus, Vcl.ComCtrls;
+
+type
+  TForm1 = class(TForm)
+    TreeView1: TTreeView;
+    PopupMenu1: TPopupMenu;
+    A1: TMenuItem;
+    Insert1: TMenuItem;
+    Add1: TMenuItem;
+    procedure FormCreate(Sender: TObject);
+    procedure TreeView1DragOver(Sender, Source: TObject; X, Y: Integer;
+      State: TDragState; var Accept: Boolean);
+    procedure TreeView1DragDrop(Sender, Source: TObject; X, Y: Integer);
+  private
+    { Private declarations }
+  public
+    { Public declarations }
+  end;
+
+var
+  Form1: TForm1;
+
+implementation
+
+{$R *.dfm}
+
+procedure TForm1.FormCreate(Sender: TObject);
+var
+  Root, Node: TTreeNode;
+  i: Integer;
+begin
+  // Add sample data
+  Root := TreeView1.Items.Add(nil, 'Root Node');
+
+  for i := 1 to 5 do
+    TreeView1.Items.AddChild(Root, 'Node ' + IntToStr(i));
+
+  Root.Expand(True);
+  //UpdateButtons;
+end;
+
+procedure TForm1.TreeView1DragDrop(Sender, Source: TObject; X, Y: Integer);
+var
+  Node      : TTreeNode;
+  AttachMode: TNodeAttachMode;
+  HT        : THitTests;
+begin
+  AttachMode := TNodeAttachMode.naAdd;
+  //
+  if TreeView1.Selected = nil then
+    exit;
+  //
+  HT   := TreeView1.GetHitTestInfoAt(X, Y);
+  Node := TreeView1.GetNodeAt(X, Y);
+  //
+  if ((HT - [htOnItem, htOnIcon, htNowhere, htOnIndent]) <> HT) then
+    begin
+      if ((htOnItem in HT) or (htOnIcon in HT)) then
+        AttachMode := naAddChild
+      else
+        if (htNowhere in HT) then
+          AttachMode := naAdd
+        else
+          if (htOnIndent in HT) then
+            AttachMode := naInsert;
+      //
+      TreeView1.Selected.MoveTo(Node, AttachMode);
+      //
+      TreeView1.FullExpand;
+    end;
+end;
+
+procedure TForm1.TreeView1DragOver(Sender, Source: TObject; X, Y: Integer;
+  State: TDragState; var Accept: Boolean);
+begin
+  Accept := True;
+end;
+
+end.

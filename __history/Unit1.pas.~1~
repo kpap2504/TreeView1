@@ -1,0 +1,45 @@
+unit Unit1;
+
+interface
+
+uses
+  Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants, System.Classes, Vcl.Graphics,
+  Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.Menus, Vcl.ComCtrls;
+
+type
+  TForm1 = class(TForm)
+    TreeView1: TTreeView;
+    PopupMenu1: TPopupMenu;
+    A1: TMenuItem;
+    Insert1: TMenuItem;
+    Add1: TMenuItem;
+    procedure FormCreate(Sender: TObject);
+  private
+    { Private declarations }
+  public
+    { Public declarations }
+  end;
+
+var
+  Form1: TForm1;
+
+implementation
+
+{$R *.dfm}
+
+procedure TForm1.FormCreate(Sender: TObject);
+var
+  Root, Node: TTreeNode;
+  i: Integer;
+begin
+  // Add sample data
+  Root := TreeView1.Items.Add(nil, 'Root Node');
+
+  for i := 1 to 5 do
+    TreeView1.Items.AddChild(Root, 'Node ' + IntToStr(i));
+
+  Root.Expand(True);
+  //UpdateButtons;
+end;
+
+end.
